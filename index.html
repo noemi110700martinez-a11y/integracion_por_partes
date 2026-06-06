@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Integrales por Partes v2</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.1/math.min.js"></script>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: #111827;
+            color: #f3f4f6;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .card {
+            background: #1f2937;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        h1 { color: #60a5fa; margin: 0 0 8px 0; }
+        .formula {
+            background: #111827;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2rem;
+            margin: 16px 0;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            background: #111827;
+            border: 1px solid #374151;
+            border-radius: 8px;
+            color: #f3f4f6;
+            font-size: 16px;
+            margin: 8px 0 16px 0;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #3b82f6;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover { background: #2563eb; }
+        .paso {
+            background: #111827;
+            padding: 12px;
+            border-left: 3px solid #3b82f6;
+            margin: 8px 0;
+            border-radius: 4px;
+        }
+        .resultado {
+            background: #065f46;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 16px;
+            font-size: 1.1rem;
+        }
+        .error {
+            background: #7f1d1d;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 16px;
+            display: none;
+        }
+        .ejemplo {
+            color: #60a5fa;
+            cursor: pointer;
+            text-decoration: underline;
+            margin-right: 12px;
+        }
+        small { color: #9ca3af; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Integrales por Partes Automático</h1>
+        <small>Escribe la integral completa y elige u. El programa hace el resto.</small>
+        
+        <div class="formula">∫ u dv = uv - ∫ v du</div>
+
+        <label>Integral completa a resolver:</label>
+        <input id="integral" placeholder="Ej: x * e^x, x * sin(x), ln(x), x^2 * cos(x)">
+        
+        <label>¿Cuál es tu "u"? <small>Usa LIATE: Log, InvTrig, Alg, Trig, Exp</small></label>
+        <input id="u" placeholder="Ej: x, ln(x), x^2">
+
+        <button onclick="calcular()">Resolver paso a paso</button>
+
+        <div style="margin-top:12px;">
+            <small>Ejemplos: 
+                <span class="ejemplo" onclick="setEjemplo('x * e^x', 'x')">x·e^x</span>
+                <span class="ejemplo" onclick="setEjemplo('x * sin(x)', 'x')">x·sin(x)</span>
+                <span class="ejemplo" onclick="setEjemplo('ln(x)', 'ln(x)')">ln(x)</span>
+                <span class="ejemplo" onclick="setEjemplo('x^2 * cos(x)', 'x^2')">x²·cos(x)</span>
+            </small>
+        </div>
+
+        <div class="error" id="error"></div>
+        <div id="salida"></div>
+    </div>
+
+    <script>
+        function setEjemplo(integral, u) {
+            document.getElementById('integral').value = integral;
+            document.getElementById('u').value = u;
+            calcular();
+        }
+
+        function calcular() {
+            const integralStr = document.getElementById('integral').value.trim();
+            const uStr = document.getElementById('u').value.trim();
+            const salida = document.getElementById('salida');
+            const error = document.getElementById('error');
+            
+            salida.innerHTML = '';
+            error.style.display = 'none';
+
+            if (!integralStr || !uStr) {
+                error.textContent = 'Llena ambos campos';
+                error.style.display
